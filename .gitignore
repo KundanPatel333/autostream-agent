@@ -1,2 +1,13 @@
+# Python cache
 __pycache__/
 *.pyc
+
+# Environment files
+.env
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Optional (agar future me use karo)
+venv/
