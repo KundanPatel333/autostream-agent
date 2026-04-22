@@ -17,24 +17,25 @@ class AutoStreamAgent:
     def detect_intent(self, user_input):
         text = user_input.lower()
 
-        # 🔥 FIRST: rule-based (reliable)
+        # 🔥 HIGH INTENT FIRST (FIXED)
+        if any(word in text for word in ["buy", "try", "start", "subscribe", "want", "interested"]):
+            return "high_intent"
+
+        # Greeting
         if any(word in text for word in ["hi", "hello", "hey"]):
             return "greeting"
 
-        if any(word in text for word in ["price", "pricing", "cost"]):
+        # Pricing (after high intent)
+        if any(word in text for word in ["price", "pricing", "cost", "plan"]):
             return "pricing"
 
-        if any(word in text for word in ["buy", "try", "start", "subscribe"]):
-            return "high_intent"
-
-        # 🔥 SECOND: Gemini fallback
+        # Gemini fallback (optional but useful)
         prompt = f"""
-Classify into ONE word:
+Classify the intent into ONE word:
 greeting, pricing, high_intent
 
 Message: {user_input}
 """
-
         try:
             response = self.model.generate_content(prompt)
             intent = response.text.strip().lower()
@@ -74,7 +75,7 @@ Let me know if you'd like to get started 🙂
         if user_input.strip() == "":
             return "Please type something 🙂"
 
-        # Step flow
+        # 🔥 Lead collection flow
         if self.step == "name":
             self.memory["name"] = user_input
             self.step = "email"
@@ -97,6 +98,7 @@ Let me know if you'd like to get started 🙂
             self.step = None
             return "Awesome! You're all set 🎉\nOur team will reach out to you shortly."
 
+        # 🔍 Intent detection
         intent = self.detect_intent(user_input)
 
         if intent == "greeting":
